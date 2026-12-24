@@ -113,8 +113,8 @@ report = { features = ["report"], no-default-feature = true }
 # Task shortcuts
 # ------------------------------------------------------------------------------
 [tasks]
-dry-run = "snakemake --configfile config/config_test.yaml --cores 8 -n"
-test = "snakemake --configfile config/config_test.yaml --cores 8 --printshellcmds"
-run-full = "snakemake --configfile config/config.yaml --cores 16 --printshellcmds"
-dag = "snakemake --configfile config/config_test.yaml --dag | dot -Tpng > docs/pipeline_dag.png"
+dry-run = "snakemake --profile profiles/ci --configfile config/config_test.yaml -n"
+test = "snakemake --profile profiles/ci --configfile config/config_test.yaml"
+run-full = "snakemake --profile profiles/full --configfile config/config.yaml"
+dag = "snakemake --profile profiles/ci --configfile config/config_test.yaml --dag | dot -Tpng > docs/pipeline_dag.png"
 lint = "snakemake --lint"
