@@ -1,5 +1,3 @@
-"""Shared paths and parameters loaded from config/config.yaml."""
-
 from pathlib import Path
 
 # Inputs and output directories
