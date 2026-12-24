@@ -10,6 +10,7 @@ reference: resources/reference/kpneumoniae_ref.fasta
 databases:
   kraken2: resources/databases/kraken2/k2_standard_08gb_20261022
   checkm2: resources/databases/checkm2/CheckM2_database/uniref100.KO.1.dmnd
+  amrfinderplus: resources/databases/amrfinderplus/latest
   mobsuite: resources/databases/mob_suite
 
 # ---- Organism / typing ------------------------------------------------------
