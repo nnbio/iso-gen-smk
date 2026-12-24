@@ -1,0 +1,9 @@
+configfile: "config/config.yaml"
+
+
+include: "rules/common.smk"
+
+
+rule all:
+    input:
+        SAMPLES_TSV,
