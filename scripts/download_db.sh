@@ -5,7 +5,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 DB_ROOT="${repo_root}/resources/databases"
 
-for tool in curl tar amrfinder mob_init checkm2; do
+for tool in curl tar amrfinder_update mob_init checkm2; do
     command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
 done
 
@@ -13,23 +13,37 @@ done
 KRAKEN_PARENT="$DB_ROOT/kraken2"
 KRAKEN_DIR="$KRAKEN_PARENT/k2_standard_08gb_20261022"
 KRAKEN_URL="https://genome-idx.s3.amazonaws.com/kraken/k2_standard_08_GB_20261022.tar.gz"
+KRAKEN_ARCHIVE="$KRAKEN_PARENT/k2_standard_08_GB_20261022.tar.gz"
 
 if [[ ! -f "$KRAKEN_DIR/hash.k2d" ]]; then
-    echo "Downloading Kraken2 index (about 5.5 GB) ..."
-    mkdir -p "$KRAKEN_DIR"
-    archive="$(mktemp "${TMPDIR:-/tmp}/kraken2.XXXXXX.tar.gz")"
-    trap 'rm -f "$archive"' EXIT
+    mkdir -p "$KRAKEN_PARENT" "$KRAKEN_DIR"
 
-    curl -L --fail --retry 3 --output "$archive" "$KRAKEN_URL"
-    tar -xzf "$archive" -C "$KRAKEN_DIR" --strip-components=1
+    if [[ -s "$KRAKEN_ARCHIVE" ]]; then
+        echo "Using cached Kraken2 archive: $KRAKEN_ARCHIVE"
+    else
+        echo "Downloading Kraken2 index (about 5.5 GB) ..."
+        tmp_archive="${KRAKEN_ARCHIVE}.tmp"
+        trap 'rm -f "$tmp_archive"' EXIT
+
+        curl -L --fail --retry 3 --output "$tmp_archive" "$KRAKEN_URL"
+        mv "$tmp_archive" "$KRAKEN_ARCHIVE"
+        trap - EXIT
+    fi
+
+    echo "Extracting Kraken2 index ..."
+    if ! tar -xzf "$KRAKEN_ARCHIVE" -C "$KRAKEN_DIR"; then
+        rm -f "$KRAKEN_ARCHIVE"
+        echo "Kraken2 extraction failed; removed incomplete archive" >&2
+        exit 1
+    fi
 
     [[ -f "$KRAKEN_DIR/hash.k2d" ]] || {
-        echo "Kraken2 extraction failed" >&2
+        rm -f "$KRAKEN_ARCHIVE"
+        echo "Kraken2 extraction failed: hash.k2d not found" >&2
         exit 1
     }
 
-    rm -f "$archive"
-    trap - EXIT
+    rm -f "$KRAKEN_ARCHIVE"
 else
     echo "Kraken2 index exists: $KRAKEN_DIR"
 fi
@@ -49,7 +63,7 @@ AMRFINDER_DIR="$DB_ROOT/amrfinderplus"
 if [[ ! -e "$AMRFINDER_DIR/latest" ]]; then
     echo "Downloading AMRFinderPlus database ..."
     mkdir -p "$AMRFINDER_DIR"
-    AMRFINDER_DB="$AMRFINDER_DIR" amrfinder --update
+    amrfinder_update --database "$AMRFINDER_DIR"
 else
     echo "AMRFinderPlus database exists: $AMRFINDER_DIR"
 fi
