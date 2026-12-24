@@ -6,10 +6,8 @@
 
 # Data (raw FASTQs, references, truth sets) — keep small test data tracked
 data/*
-!data/test/
-resources/reference/
-resources/truth/
-resources/cache/
+!data/ci/
+resources/
 
 # Snakemake & outputs
 .snakemake/
