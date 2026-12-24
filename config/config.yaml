@@ -1,0 +1,35 @@
+# ---- Inputs / outputs -------------------------------------------------------
+samples: config/samples.tsv
+results_dir: results
+logs_dir: logs
+
+# ---- Reference --------------------------------------------------------------
+reference: resources/reference/kpneumoniae_ref.fasta
+
+# ---- Databases ----------------------
+databases:
+  kraken2: resources/databases/kraken2/k2_standard_08gb_20261022
+  checkm2: resources/databases/checkm2/CheckM2_database/uniref100.KO.1.dmnd
+  mobsuite: resources/databases/mob_suite
+
+# ---- Organism / typing ------------------------------------------------------
+organism: Klebsiella_pneumoniae
+kleborate_preset: kpsc
+bracken_read_length: 150
+
+# ---- QC thresholds ----------------------------------------------------------
+thresholds:
+  min_species_fraction: 0.90
+  min_completeness: 95
+  max_contamination: 5
+
+# ---- Phylogeny --------------------------------------------------------------
+phylogeny:
+  iqtree_model: GTR+G
+  iqtree_bootstraps: 1000
+  transmission_snp_threshold: 21
+
+# ---- Resources --------------------------------------------------------------
+resources:
+  threads: 8
+  ram_gb: 8
