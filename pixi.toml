@@ -11,6 +11,7 @@ platforms = ["linux-64", "osx-arm64"]
 [dependencies]
 python = ">=3.11,<3.13"
 snakemake = ">=8.14"
+snakefmt = "*"
 pandas = "*"
 samtools = "*"
 bcftools = "*"
