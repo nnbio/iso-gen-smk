@@ -10,16 +10,15 @@ SAMPLES_TSV = config["samples"]
 RESULTS = Path(config["results_dir"])
 LOGS = Path(config["logs_dir"])
 
-# Reference and databases
-REFERENCE = config["reference"]
+# Databases
 KRAKEN2_DB = config["databases"]["kraken2"]
 CHECKM2_DB = config["databases"]["checkm2"]
 AMRFINDER_DB = config["databases"]["amrfinderplus"]
 MOBSUITE_DB = config["databases"]["mobsuite"]
 
 # Organism and typing
-ORGANISM = config["organism"]
-KLEBORATE_PRESET = config["kleborate_preset"]
+ORGANISM = config.get("organism")
+GENOME_SIZE = config["genome_size"]
 BRACKEN_READ_LENGTH = config["bracken_read_length"]
 
 # QC thresholds
@@ -58,6 +57,14 @@ rule all:
     input:
         expand(
             RESULTS / "qc" / "{sample}" / "{sample}_species_call.tsv", sample=SAMPLES
+        ),
+        expand(
+            RESULTS / "assembly_qc" / "{sample}" / "{sample}_assembly_gate.tsv",
+            sample=SAMPLES,
+        ),
+        expand(
+            RESULTS / "quast" / "{sample}" / "report.tsv",
+            sample=SAMPLES,
         ),
 
 
@@ -109,6 +116,7 @@ rule kraken2:
             kraken2 \
                 --db {params.kraken2_db} \
                 --threads {threads} \
+                --paired \
                 --report {output.report} \
                 --output /dev/null \
                 {input.r1} {input.r2}
@@ -166,78 +174,106 @@ rule species_gate:
 # ------------------------------------------------------------------------------
 rule shovill:
     input:
-        [],
+        r1=RESULTS / "qc" / "{sample}" / "{sample}_R1.trimmed.fastq.gz",
+        r2=RESULTS / "qc" / "{sample}" / "{sample}_R2.trimmed.fastq.gz",
     output:
-        [],
+        a=RESULTS / "shovill" / "{sample}/contigs.fa",
     log:
-        [],
-    threads: 1
+        LOGS / "shovill" / "{sample}.log",
+    threads: THREADS
     params:
-        [],
+        outdir=lambda wc: RESULTS / "shovill" / wc.sample,
+        ram=RAM_GB,
+        gsize=GENOME_SIZE,
     shell:
-        ""
+        """
+        (
+            shovill \
+                --outdir {params.outdir} \
+                --R1 {input.r1} \
+                --R2 {input.r2} \
+                --gsize {params.gsize} \
+                --cpus {threads} \
+                --ram {params.ram} \
+                --minlen 200 \
+                --mincov 2 \
+                --force
+        ) >{log} 2>&1
+        """
 
 
 rule quast:
     input:
-        [],
+        a=RESULTS / "shovill" / "{sample}/contigs.fa",
     output:
-        [],
+        o=RESULTS / "quast" / "{sample}" / "report.tsv",
     log:
-        [],
-    threads: 1
+        LOGS / "quast" / "{sample}.log",
+    threads: THREADS
     params:
-        [],
+        outdir=lambda wc: RESULTS / "quast" / wc.sample,
     shell:
-        ""
+        """
+        (
+            quast.py \
+                {input.a} \
+                --threads {threads} \
+                --output-dir {params.outdir}
+        ) >{log} 2>&1
+        """
 
 
 rule checkm2:
     input:
-        [],
+        a=RESULTS / "shovill" / "{sample}/contigs.fa",
     output:
-        [],
+        out=RESULTS / "assembly_qc" / "{sample}" / "checkm2" / "quality_report.tsv",
     log:
-        [],
-    threads: 1
+        LOGS / "assembly_qc" / "{sample}_checkm2.log",
+    threads: THREADS
     params:
-        [],
+        outdir=lambda wc: RESULTS / "assembly_qc" / wc.sample / "checkm2",
+        db=CHECKM2_DB,
     shell:
-        ""
+        """
+        (
+            checkm2 predict \
+                --input {input.a} \
+                --output-directory {params.outdir} \
+                --extension .fa \
+                --threads {threads} \
+                --force \
+                --database_path {params.db}
+        ) >{log} 2>&1
+        """
 
 
 rule assembly_gate:
     input:
-        [],
+        report=RESULTS / "assembly_qc" / "{sample}" / "checkm2" / "quality_report.tsv",
     output:
-        [],
+        report=RESULTS / "assembly_qc" / "{sample}" / "{sample}_assembly_gate.tsv",
     log:
-        [],
-    threads: 1
+        LOGS / "assembly_qc" / "{sample}_assembly_gate.log",
     params:
-        [],
+        min_completeness=MIN_COMPLETENESS,
+        max_contamination=MAX_CONTAMINATION,
     shell:
-        ""
+        """
+        (
+            awk -v s="{wildcards.sample}" \
+                -v minc={params.min_completeness} \
+                -v maxc={params.max_contamination} -F'\t' \
+                'NR > 1 {{ print s "\t" $2 "\t" $3 "\t" (($2 >= minc && $3 <= maxc) ? "PASS" : "FAIL_QC") }}' \
+                {input.report} >{output.report}
+        ) >{log} 2>&1
+        """
 
 
 # ------------------------------------------------------------------------------
 # Typing
 # ------------------------------------------------------------------------------
 rule mlst:
-    input:
-        [],
-    output:
-        [],
-    log:
-        [],
-    threads: 1
-    params:
-        [],
-    shell:
-        ""
-
-
-rule kleborate:
     input:
         [],
     output:

@@ -56,12 +56,6 @@ checkm2 = "*"
 ncbi-amrfinderplus = "*"
 
 # ------------------------------------------------------------------------------
-# Feature: Kleborate (Klebsiella typing, AMR, virulence)
-# ------------------------------------------------------------------------------
-[feature.kleborate.dependencies]
-kleborate = ">=3"
-
-# ------------------------------------------------------------------------------
 # Feature: MOB-suite plasmid reconstruction & typing
 # ------------------------------------------------------------------------------
 [feature.mobsuite.dependencies]
@@ -103,7 +97,6 @@ taxonomy = { features = ["taxonomy"], no-default-feature = true }
 assembly = { features = ["assembly"], no-default-feature = true }
 checkm2 = { features = ["checkm2"], no-default-feature = true }
 amrfinder = { features = ["amrfinder"], no-default-feature = true }
-kleborate = { features = ["kleborate"], no-default-feature = true }
 mobsuite = { features = ["mobsuite"], no-default-feature = true }
 snippy = { features = ["snippy"], no-default-feature = true }
 gubbins = { features = ["gubbins"], no-default-feature = true }

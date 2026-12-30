@@ -3,9 +3,6 @@ samples: config/samples_test.tsv
 results_dir: results/ci
 logs_dir: logs/ci
 
-# ---- Reference --------------------------------------------------------------
-reference: resources/reference/kpneumoniae_ref.fasta
-
 # ---- Databases --------------------------------------------------------------
 databases:
   kraken2: resources/databases/kraken2/k2_standard_08gb_20261022
@@ -14,8 +11,9 @@ databases:
   mobsuite: resources/databases/mob_suite
 
 # ---- Organism / typing ------------------------------------------------------
-organism: Klebsiella_pneumoniae
-kleborate_preset: kpsc
+# Leave null for species-agnostic AMRFinderPlus analysis. MLST auto-detects its scheme.
+organism: null
+genome_size: 5.5M
 bracken_read_length: 150
 
 # ---- QC thresholds ----------------------------------------------------------
@@ -33,4 +31,4 @@ phylogeny:
 # ---- Resources --------------------------------------------------------------
 resources:
   threads: 2
-  ram_gb: 4
+  ram_gb: 8
