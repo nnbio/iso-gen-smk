@@ -1,4 +1,4 @@
-configfile: "config/config.yaml"
+configfile: "config/config_test.yaml"
 
 
 from pathlib import Path

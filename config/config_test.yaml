@@ -1,7 +1,7 @@
 # ---- Inputs / outputs -------------------------------------------------------
 samples: config/samples_test.tsv
-results_dir: results/ci
-logs_dir: logs/ci
+results_dir: results/test
+logs_dir: logs/test
 
 # ---- Databases --------------------------------------------------------------
 databases:

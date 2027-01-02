@@ -1,2 +1,2 @@
 sample	r1	r2
-CI	data/ci/CI_1.fastq.gz	data/ci/CI_2.fastq.gz
+test	data/test/test_1.fastq.gz	data/test/test_2.fastq.gz
