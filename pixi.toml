@@ -114,6 +114,6 @@ report      = { features = ["report"], no-default-feature = true }
 [tasks]
 dry     = "snakemake --configfile config/config_test.yaml -n --cores 1"
 test    = "snakemake --configfile config/config_test.yaml --cores 8"
-full    = "snakemake --configfile config/config.yaml --cores 12"
 dag     = "snakemake --configfile config/config_test.yaml --dag | dot -Tpng > docs/pipeline_dag.png --cores 1"
-lint    = "snakemake --lint"
+lint    = "snakemake --configfile config/config_test.yaml --lint --cores 1"
+full    = "snakemake --configfile config/config.yaml --cores 12"

@@ -1,9 +1,12 @@
-configfile: "config/config_test.yaml"
-
-
 from pathlib import Path
 
 import pandas as pd
+
+if "samples" not in config:
+    raise ValueError(
+        "No config file provided. Use a pixi task "
+        "(pixi run dry/test/full) or pass --configfile."
+    )
 
 # Inputs and output directories
 SAMPLES_TSV = config["samples"]
