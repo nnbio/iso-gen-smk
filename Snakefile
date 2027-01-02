@@ -70,6 +70,10 @@ rule all:
             sample=SAMPLES,
         ),
         expand(RESULTS / "mlst" / "{sample}" / "{sample}_mlst.tsv", sample=SAMPLES),
+        expand(
+            RESULTS / "amrfinder" / "{sample}" / "{sample}_amrfinder.tsv",
+            sample=SAMPLES,
+        ),
 
 
 # ------------------------------------------------------------------------------
@@ -281,18 +285,16 @@ rule mlst:
     input:
         a=RESULTS / "shovill" / "{sample}/contigs.fa",
     output:
-       tsv=RESULTS / "mlst" / "{sample}" / "{sample}_mlst.tsv",
+        tsv=RESULTS / "mlst" / "{sample}" / "{sample}_mlst.tsv",
     log:
         LOGS / "mlst" / "{sample}_mlst.log",
     threads: 4
-    params:
-        [],
     shell:
         """
         (
             mlst \
                 --threads {threads} \
-                {input.a} > {output.tsv}
+                {input.a} >{output.tsv}
         ) >{log} 2>&1
         """
 
@@ -302,117 +304,139 @@ rule mlst:
 # ------------------------------------------------------------------------------
 rule amrfinder:
     input:
-        [],
+        a=RESULTS / "shovill" / "{sample}/contigs.fa",
     output:
-        [],
+        tsv=RESULTS / "amrfinder" / "{sample}" / "{sample}_amrfinder.tsv",
     log:
-        [],
-    threads: 1
-    params:
-        [],
+        LOGS / "amrfinder" / "{sample}_amrfinder.log",
+    threads: 4
     shell:
-        ""
+        """
+        (
+            amrfinder \
+                --nucleotide {input.a} \
+                --plus \
+                --threads {threads} \
+                --output {output.tsv}
+        ) >{log} 2>&1
+        """
 
 
-rule mob_recon:
-    input:
-        [],
-    output:
-        [],
-    log:
-        [],
-    threads: 1
-    params:
-        [],
-    shell:
-        ""
+# rule mob_recon:
+#     input:
+#         [],
+#     output:
+#         [],
+#     log:
+#         [],
+#     threads: 1
+#     params:
+#         [],
+#     shell:
+#         ""
 
 
-# ------------------------------------------------------------------------------
-# Phylogeny
-# ------------------------------------------------------------------------------
-rule snippy:
-    input:
-        [],
-    output:
-        [],
-    log:
-        [],
-    threads: 1
-    params:
-        [],
-    shell:
-        ""
+# # ------------------------------------------------------------------------------
+# # Phylogeny
+# # ------------------------------------------------------------------------------
+# rule snippy:
+#     input:
+#         [],
+#     output:
+#         [],
+#     log:
+#         [],
+#     threads: 1
+#     params:
+#         [],
+#     shell:
+#         ""
 
 
-rule snippy_core:
-    input:
-        [],
-    output:
-        [],
-    log:
-        [],
-    threads: 1
-    params:
-        [],
-    shell:
-        ""
+# rule snippy_core:
+#     input:
+#         [],
+#     output:
+#         [],
+#     log:
+#         [],
+#     threads: 1
+#     params:
+#         [],
+#     shell:
+#         ""
 
 
-rule gubbins:
-    input:
-        [],
-    output:
-        [],
-    log:
-        [],
-    threads: 1
-    params:
-        [],
-    shell:
-        ""
+# rule gubbins:
+#     input:
+#         [],
+#     output:
+#         [],
+#     log:
+#         [],
+#     threads: 1
+#     params:
+#         [],
+#     shell:
+#         ""
 
 
-rule iqtree:
-    input:
-        [],
-    output:
-        [],
-    log:
-        [],
-    threads: 1
-    params:
-        [],
-    shell:
-        ""
+# rule iqtree:
+#     input:
+#         [],
+#     output:
+#         [],
+#     log:
+#         [],
+#     threads: 1
+#     params:
+#         [],
+#     shell:
+#         ""
 
 
-rule snp_dists:
-    input:
-        [],
-    output:
-        [],
-    log:
-        [],
-    threads: 1
-    params:
-        [],
-    shell:
-        ""
+# rule snp_dists:
+#     input:
+#         [],
+#     output:
+#         [],
+#     log:
+#         [],
+#     threads: 1
+#     params:
+#         [],
+#     shell:
+#         ""
 
+# # ------------------------------------------------------------------------------
+# # QC Aggregation
+# # ------------------------------------------------------------------------------
 
-# ------------------------------------------------------------------------------
-# Reporting
-# ------------------------------------------------------------------------------
-rule isolate_summary:
-    input:
-        [],
-    output:
-        [],
-    log:
-        [],
-    threads: 1
-    params:
-        [],
-    shell:
-        ""
+# rule multiqc:
+#     input:
+#         [],
+#     output:
+#         [],
+#     log:
+#         [],
+#     threads: 1
+#     params:
+#         [],
+#     shell:
+#         ""
+
+# # ------------------------------------------------------------------------------
+# # Reporting
+# # ------------------------------------------------------------------------------
+# rule isolate_summary:
+#     input:
+#         [],
+#     output:
+#         [],
+#     log:
+#         [],
+#     threads: 1
+#     params:
+#         [],
+#     shell:
+#         ""
