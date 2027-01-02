@@ -1,113 +1,119 @@
 [workspace]
-name = "amr-genomics-smk"
-version = "0.1.0"
+name        = "iso-gen-smk"
+version     = "0.1.0"
 description = "Bacterial isolate WGS for clinical microbiology: species ID, assembly QC, MLST, AMR/virulence/plasmid profiling and recombination-aware outbreak SNP trees."
-channels = ["conda-forge", "bioconda"]
-platforms = ["linux-64", "osx-arm64"]
+channels    = ["conda-forge", "bioconda"]
+platforms   = ["linux-64", "osx-arm64"]
 
 # ------------------------------------------------------------------------------
 # Default environment: Snakemake orchestration, core HTS utilities & pipeline tools
 # ------------------------------------------------------------------------------
 [dependencies]
-python = ">=3.11,<3.13"
-snakemake = ">=8.14"
-snakefmt = "*"
-pandas = "*"
-samtools = "*"
-bcftools = "*"
-htslib = "*"
-multiqc = "*"
-graphviz = "*"
-fastp = "*"
-mlst = "*"
-snp-dists = "*"
-iqtree = "*"
+python      = "==3.12.16"
+snakemake   = "==9.27.2"
+snakefmt    = "==2.1.1"
+pandas      = "==2.3.3"
+samtools    = "==1.25"
+bcftools    = "==1.25"
+htslib      = "==1.25"
+multiqc     = "==1.35"
+graphviz    = "==14.1.2"
+fastp       = "==1.4.0"
+mlst        = "==2.35.0"
+snp-dists   = "==1.2.0"
+iqtree      = "==3.1.4"
+
+# On osx-arm64, mlst 2.35.0 (libxcrypt1) is unavailable and mlst 2.33.1
+# pulls in perl-bioperl, which caps samtools below 0.2.
+[target.osx-arm64.dependencies]
+samtools    = "==0.1.19"
+mlst        = "==2.33.1"
 
 # ------------------------------------------------------------------------------
 # Feature: Kraken2 + Bracken species identification
 # ------------------------------------------------------------------------------
 [feature.taxonomy]
-platforms = ["linux-64"]
+platforms   = ["linux-64"]
 
 [feature.taxonomy.dependencies]
-kraken2 = "*"
-bracken = ">=2.9"
+kraken2     = "==2.17.2"
+bracken     = "==3.1"
 
 # ------------------------------------------------------------------------------
 # Feature: Shovill assembly + QUAST
 # ------------------------------------------------------------------------------
 [feature.assembly]
-platforms = ["linux-64"]
+platforms   = ["linux-64"]
 
 [feature.assembly.dependencies]
-shovill = "*"
-quast = ">=5.2"
+shovill     = "==1.4.2"
+quast       = "==5.3.0"
 
 # ------------------------------------------------------------------------------
 # Feature: CheckM2 completeness/contamination
 # ------------------------------------------------------------------------------
 [feature.checkm2.dependencies]
-checkm2 = "*"
+checkm2     = "==1.1.0"
 
 # ------------------------------------------------------------------------------
 # Feature: NCBI AMRFinderPlus
 # ------------------------------------------------------------------------------
 [feature.amrfinder.dependencies]
-ncbi-amrfinderplus = "*"
+ncbi-amrfinderplus = "==4.2.22"
 
 # ------------------------------------------------------------------------------
 # Feature: MOB-suite plasmid reconstruction & typing
 # ------------------------------------------------------------------------------
 [feature.mobsuite.dependencies]
-mob_suite = "*"
+mob_suite   = "==3.1.9"
 
 # ------------------------------------------------------------------------------
 # Feature: Snippy core-genome SNPs
 # ------------------------------------------------------------------------------
 [feature.snippy]
-platforms = ["linux-64"]
+platforms   = ["linux-64"]
 
 [feature.snippy.dependencies]
-snippy = "*"
+snippy      = "==4.6.0"
 
 # ------------------------------------------------------------------------------
 # Feature: Gubbins recombination masking
 # ------------------------------------------------------------------------------
 [feature.gubbins.dependencies]
-gubbins = "*"
+gubbins     = "==3.7"
 
 # ------------------------------------------------------------------------------
 # Feature: Quarto + R reporting (ggtree)
 # ------------------------------------------------------------------------------
 [feature.report.dependencies]
-quarto = "*"
-r-base = ">=4.3"
-r-knitr = "*"
-r-rmarkdown = "*"
-r-ggplot2 = "*"
-r-dplyr = "*"
-bioconductor-ggtree = "*"
+quarto      = "==1.11.10"
+r-base      = "==4.5.3"
+r-knitr     = "==1.53"
+r-rmarkdown = "==2.33"
+r-ggplot2   = "==4.0.5"
+r-dplyr     = "==1.2.1"
+bioconductor-ggtree = "==4.0.5"
 
 # ------------------------------------------------------------------------------
 # Environment definitions
 # ------------------------------------------------------------------------------
 [environments]
-default = { solve-group = "default" }
-taxonomy = { features = ["taxonomy"], no-default-feature = true }
-assembly = { features = ["assembly"], no-default-feature = true }
-checkm2 = { features = ["checkm2"], no-default-feature = true }
-amrfinder = { features = ["amrfinder"], no-default-feature = true }
-mobsuite = { features = ["mobsuite"], no-default-feature = true }
-snippy = { features = ["snippy"], no-default-feature = true }
-gubbins = { features = ["gubbins"], no-default-feature = true }
-report = { features = ["report"], no-default-feature = true }
+default     = { solve-group = "default" }
+taxonomy    = { features = ["taxonomy"], no-default-feature = true }
+assembly    = { features = ["assembly"], no-default-feature = true }
+checkm2     = { features = ["checkm2"], no-default-feature = true }
+amrfinder   = { features = ["amrfinder"], no-default-feature = true }
+mobsuite    = { features = ["mobsuite"], no-default-feature = true }
+snippy      = { features = ["snippy"], no-default-feature = true }
+gubbins     = { features = ["gubbins"], no-default-feature = true }
+report      = { features = ["report"], no-default-feature = true }
 
 # ------------------------------------------------------------------------------
 # Task shortcuts
 # ------------------------------------------------------------------------------
 [tasks]
-dry-run = "snakemake --profile profiles/ci --configfile config/config_test.yaml -n"
-test = "snakemake --profile profiles/ci --configfile config/config_test.yaml"
-run-full = "snakemake --profile profiles/full --configfile config/config.yaml"
-dag = "snakemake --profile profiles/ci --configfile config/config_test.yaml --dag | dot -Tpng > docs/pipeline_dag.png"
-lint = "snakemake --lint"
+dry     = "snakemake --configfile config/config_test.yaml -n --cores 1"
+test    = "snakemake --configfile config/config_test.yaml --cores 8"
+full    = "snakemake --configfile config/config.yaml --cores 12"
+dag     = "snakemake --configfile config/config_test.yaml --dag | dot -Tpng > docs/pipeline_dag.png --cores 1"
+lint    = "snakemake --lint"
