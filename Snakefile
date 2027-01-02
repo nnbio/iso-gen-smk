@@ -66,6 +66,7 @@ rule all:
             RESULTS / "quast" / "{sample}" / "report.tsv",
             sample=SAMPLES,
         ),
+        expand(RESULTS / "mlst" / "{sample}" / "{sample}_mlst.tsv", sample=SAMPLES),
 
 
 # ------------------------------------------------------------------------------
@@ -275,16 +276,22 @@ rule assembly_gate:
 # ------------------------------------------------------------------------------
 rule mlst:
     input:
-        [],
+        a=RESULTS / "shovill" / "{sample}/contigs.fa",
     output:
-        [],
+       tsv=RESULTS / "mlst" / "{sample}" / "{sample}_mlst.tsv",
     log:
-        [],
-    threads: 1
+        LOGS / "mlst" / "{sample}_mlst.log",
+    threads: 4
     params:
         [],
     shell:
-        ""
+        """
+        (
+            mlst \
+                --threads {threads} \
+                {input.a} > {output.tsv}
+        ) >{log} 2>&1
+        """
 
 
 # ------------------------------------------------------------------------------
