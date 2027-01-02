@@ -1,15 +1,15 @@
-.PHONY: help download-db download-fastq download-all
+.PHONY: help download-db download-samples download-all
 
 help:
 	@echo "Available targets:"
 	@echo "  make download-db     Download analysis databases (scripts/download_db.sh)"
-	@echo "  make download-fastq  Download FASTQ files listed in config/isolates.txt (scripts/download_fastq.sh)"
+	@echo "  make download-samples  Download sample FASTQ files listed in config/isolates.txt (scripts/download_samples.sh)"
 	@echo "  make download-all    Run all download targets"
 
 download-db:
 	./scripts/download_db.sh
 
-download-fastq:
-	./scripts/download_fastq.sh
+download-samples:
+	./scripts/download_samples.sh
 
-download-all: download-db download-fastq
+download-all: download-db download-samples
